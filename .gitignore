@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.db
+.env
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Misc
+.DS_Store
