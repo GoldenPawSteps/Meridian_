@@ -117,14 +117,14 @@ def resolve_statement(statement_id: str, body: StatementResolve, db: Session = D
     if stmt.creator_id != body.creator_id:
         raise HTTPException(status_code=403, detail="Only the creator can resolve this statement")
 
-    # Pay out positions: TRUE → pay $1 per share to holders of positive (YES) positions
-    if body.outcome:
+    # Pay out positions: balance += shares × outcome (1 if true, 0 if false)
+    outcome_multiplier = 1.0 if body.outcome else 0.0
+    if outcome_multiplier != 0.0:
         positions = db.query(Position).filter(Position.statement_id == statement_id).all()
         for pos in positions:
-            if pos.shares > 0:
-                user = db.query(User).filter(User.id == pos.user_id).first()
-                if user:
-                    user.balance += pos.shares * 1.0
+            user = db.query(User).filter(User.id == pos.user_id).first()
+            if user:
+                user.balance += pos.shares * outcome_multiplier
 
     # Cancel all open limit orders
     db.query(LimitOrder).filter(LimitOrder.statement_id == statement_id).delete()

@@ -140,9 +140,10 @@ def test_resolution_payout(client):
     buyer_after = client.get(f"/users/{buyer['id']}").json()
     assert abs(buyer_after["balance"] - (-6.0 + 10.0)) < 1e-9  # net +4.0
 
-    # Seller had -10 shares; gets 0 payout (False outcome for seller)
+    # Seller had -10 shares; with outcome=True, balance += -10 * 1.0 = -10
+    # Seller received 6.0 from selling, then owes 10.0 on resolution → net -4.0
     seller_after = client.get(f"/users/{seller['id']}").json()
-    assert abs(seller_after["balance"] - 6.0) < 1e-9  # still just what they received
+    assert abs(seller_after["balance"] - (-4.0)) < 1e-9
 
     # Positions should be cleared
     assert buyer_after["positions"] == []

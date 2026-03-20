@@ -30,12 +30,12 @@ export default function StatementDetail({ statementId }: Props) {
     setDetail(detailRes.data)
     setUsers(usersRes.data)
     if (usersRes.data.length > 0) {
-      if (!loUserId) setLoUserId(usersRes.data[0].id)
-      if (!moUserId) setMoUserId(usersRes.data[0].id)
+      setLoUserId(prev => prev || usersRes.data[0].id)
+      setMoUserId(prev => prev || usersRes.data[0].id)
     }
-  }, [statementId, loUserId, moUserId])
+  }, [statementId])
 
-  useEffect(() => { fetchDetail() }, [statementId]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchDetail() }, [fetchDetail])
 
   const handleLimitOrder = async (e: React.FormEvent) => {
     e.preventDefault()
