@@ -95,19 +95,17 @@ def execute_market_order(db: Session, statement_id: str, user_id: str, amount: f
         db.add(trade)
         trades.append(trade)
 
-        # Update remaining market order amount
+        # Update the market order and its counterparty order using the
+        # market order's original side. Checking the updated remainder here
+        # would misclassify an exact fill (remaining == 0).
         if remaining > 0:
+            # Market order was the buyer; limit order was the seller.
             remaining -= A
+            matching_order.amount += A
         else:
+            # Market order was the seller; limit order was the buyer.
             remaining += A
-
-        # Update or remove limit order
-        if remaining > 0:
-            # Limit order was seller; update a_minus
-            matching_order.amount += A  # a_minus += A (moves toward 0)
-        else:
-            # Limit order was buyer; update a_plus
-            matching_order.amount -= A  # a_plus -= A (moves toward 0)
+            matching_order.amount -= A
 
         if abs(matching_order.amount) < 1e-9:
             db.delete(matching_order)
